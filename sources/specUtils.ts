@@ -6,12 +6,12 @@ import semverValid                             from 'semver/functions/valid';
 import semverValidRange                        from 'semver/ranges/valid';
 import {parseEnv}                              from 'util';
 
-import {PreparedPackageManagerInfo}            from './Engine';
-import * as debugUtils                         from './debugUtils';
-import {NodeError}                             from './nodeUtils';
-import * as nodeUtils                          from './nodeUtils';
-import {Descriptor, isSupportedPackageManager} from './types';
-import type {LocalEnvFile}                     from './types';
+import {PreparedPackageManagerInfo}            from './Engine.ts';
+import * as debugUtils                         from './debugUtils.ts';
+import {NodeError}                             from './nodeUtils.ts';
+import * as nodeUtils                          from './nodeUtils.ts';
+import {Descriptor, isSupportedPackageManager} from './types.ts';
+import type {LocalEnvFile}                     from './types.ts';
 
 const nodeModulesRegExp = /[\\/]node_modules[\\/](@[^\\/]*[\\/])?([^@\\/][^\\/]*)$/;
 

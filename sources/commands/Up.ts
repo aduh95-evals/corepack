@@ -3,9 +3,9 @@ import semverMajor                     from 'semver/functions/major';
 import semverValid                     from 'semver/functions/valid';
 import semverValidRange                from 'semver/ranges/valid';
 
-import type {SupportedPackageManagers} from '../types';
+import type {SupportedPackageManagers} from '../types.ts';
 
-import {BaseCommand}                   from './Base';
+import {BaseCommand}                   from './Base.ts';
 
 export class UpCommand extends BaseCommand {
   static paths = [

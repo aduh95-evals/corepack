@@ -4,11 +4,11 @@ import process                                  from 'node:process';
 import {setTimeout}                             from 'node:timers/promises';
 import {describe, beforeEach, it, expect, test} from 'vitest';
 
-import {Engine}                                 from '../sources/Engine';
-import {SupportedPackageManagerSetWithoutNpm}   from '../sources/types';
+import {Engine}                                 from '../sources/Engine.ts';
+import {SupportedPackageManagerSetWithoutNpm}   from '../sources/types.ts';
 
-import {makeBin, getBinaryNames}                from './_binHelpers';
-import {runCli}                                 from './_runCli';
+import {makeBin, getBinaryNames}                from './_binHelpers.ts';
+import {runCli}                                 from './_runCli.ts';
 
 const engine = new Engine();
 

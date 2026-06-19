@@ -3,8 +3,8 @@ import {createVerify}             from 'crypto';
 
 import defaultConfig              from '../config.json';
 
-import {shouldSkipIntegrityCheck} from './corepackUtils';
-import * as httpUtils             from './httpUtils';
+import {shouldSkipIntegrityCheck} from './corepackUtils.ts';
+import * as httpUtils             from './httpUtils.ts';
 
 // load abbreviated metadata as that's all we need for these calls
 // see: https://github.com/npm/registry/blob/cfe04736f34db9274a780184d1cdb2fb3e4ead2a/docs/responses/package-metadata.md
