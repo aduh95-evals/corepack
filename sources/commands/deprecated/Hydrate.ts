@@ -3,7 +3,7 @@ import {mkdir}                       from 'fs/promises';
 import path                          from 'path';
 
 import * as folderUtils              from '../../folderUtils.ts';
-import {Context}                     from '../../main.ts';
+import type {Context}                from '../../main.ts';
 import {isSupportedPackageManager}   from '../../types.ts';
 
 export class HydrateCommand extends Command<Context> {

@@ -1,22 +1,24 @@
-import {UsageError}                                           from 'clipanion';
-import fs                                                     from 'fs';
-import path                                                   from 'path';
-import process                                                from 'process';
-import semverRcompare                                         from 'semver/functions/rcompare';
-import semverValid                                            from 'semver/functions/valid';
-import semverValidRange                                       from 'semver/ranges/valid';
+import {UsageError}                                    from 'clipanion';
+import fs                                              from 'fs';
+import path                                            from 'path';
+import process                                         from 'process';
+import semverRcompare                                  from 'semver/functions/rcompare';
+import semverValid                                     from 'semver/functions/valid';
+import semverValidRange                                from 'semver/ranges/valid';
 
-import defaultConfig                                          from '../config.json';
+import defaultConfig                                   from '../config.json';
 
-import * as corepackUtils                                     from './corepackUtils.ts';
-import * as debugUtils                                        from './debugUtils.ts';
-import * as folderUtils                                       from './folderUtils.ts';
-import type {NodeError}                                       from './nodeUtils.ts';
-import * as semverUtils                                       from './semverUtils.ts';
-import * as specUtils                                         from './specUtils.ts';
-import {Config, Descriptor, LazyLocator, Locator}             from './types.ts';
-import {SupportedPackageManagers, SupportedPackageManagerSet} from './types.ts';
-import {isSupportedPackageManager, PackageManagerSpec}        from './types.ts';
+import * as corepackUtils                              from './corepackUtils.ts';
+import * as debugUtils                                 from './debugUtils.ts';
+import * as folderUtils                                from './folderUtils.ts';
+import type {NodeError}                                from './nodeUtils.ts';
+import * as semverUtils                                from './semverUtils.ts';
+import * as specUtils                                  from './specUtils.ts';
+import type {Config, Descriptor, LazyLocator, Locator} from './types.ts';
+import type {SupportedPackageManagers}                 from './types.ts';
+import {SupportedPackageManagerSet}                    from './types.ts';
+import type {PackageManagerSpec}                       from './types.ts';
+import {isSupportedPackageManager}                     from './types.ts';
 
 export type PreparedPackageManagerInfo = Awaited<ReturnType<Engine[`ensurePackageManager`]>>;
 

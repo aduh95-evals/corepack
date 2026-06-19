@@ -1,19 +1,20 @@
-import {BaseContext, Builtins, Cli}    from 'clipanion';
-import type {UsageError}               from 'clipanion';
+import {Builtins, Cli}                from 'clipanion';
+import type {UsageError, BaseContext} from 'clipanion';
 
-import {version as corepackVersion}    from '../package.json';
+import {version as corepackVersion}   from '../package.json';
 
-import {Engine, PackageManagerRequest} from './Engine.ts';
-import {CacheCommand}                  from './commands/Cache.ts';
-import {DisableCommand}                from './commands/Disable.ts';
-import {EnableCommand}                 from './commands/Enable.ts';
-import {InstallGlobalCommand}          from './commands/InstallGlobal.ts';
-import {InstallLocalCommand}           from './commands/InstallLocal.ts';
-import {PackCommand}                   from './commands/Pack.ts';
-import {UpCommand}                     from './commands/Up.ts';
-import {UseCommand}                    from './commands/Use.ts';
-import {HydrateCommand}                from './commands/deprecated/Hydrate.ts';
-import {PrepareCommand}                from './commands/deprecated/Prepare.ts';
+import type {PackageManagerRequest}   from './Engine.ts';
+import {Engine}                       from './Engine.ts';
+import {CacheCommand}                 from './commands/Cache.ts';
+import {DisableCommand}               from './commands/Disable.ts';
+import {EnableCommand}                from './commands/Enable.ts';
+import {InstallGlobalCommand}         from './commands/InstallGlobal.ts';
+import {InstallLocalCommand}          from './commands/InstallLocal.ts';
+import {PackCommand}                  from './commands/Pack.ts';
+import {UpCommand}                    from './commands/Up.ts';
+import {UseCommand}                   from './commands/Use.ts';
+import {HydrateCommand}               from './commands/deprecated/Hydrate.ts';
+import {PrepareCommand}               from './commands/deprecated/Prepare.ts';
 
 export type CustomContext = {cwd: string, engine: Engine};
 export type Context = BaseContext & CustomContext;

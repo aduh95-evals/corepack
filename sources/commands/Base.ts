@@ -1,9 +1,9 @@
-import {Command, UsageError}        from 'clipanion';
+import {Command, UsageError}             from 'clipanion';
 
-import {PreparedPackageManagerInfo} from '../Engine.ts';
-import * as corepackUtils           from '../corepackUtils.ts';
-import {Context}                    from '../main.ts';
-import * as specUtils               from '../specUtils.ts';
+import type {PreparedPackageManagerInfo} from '../Engine.ts';
+import * as corepackUtils                from '../corepackUtils.ts';
+import type {Context}                    from '../main.ts';
+import * as specUtils                    from '../specUtils.ts';
 
 export abstract class BaseCommand extends Command<Context> {
   async resolvePatternsToDescriptors({patterns}: {patterns: Array<string>}) {

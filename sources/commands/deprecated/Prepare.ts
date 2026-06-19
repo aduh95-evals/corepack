@@ -3,9 +3,9 @@ import {mkdir}                       from 'fs/promises';
 import path                          from 'path';
 
 import * as folderUtils              from '../../folderUtils.ts';
-import {Context}                     from '../../main.ts';
+import type {Context}                from '../../main.ts';
 import * as specUtils                from '../../specUtils.ts';
-import {Descriptor}                  from '../../types.ts';
+import type {Descriptor}             from '../../types.ts';
 
 export class PrepareCommand extends Command<Context> {
   static paths = [

@@ -1,4 +1,5 @@
-import {Filename, ppath, xfs, npath}            from '@yarnpkg/fslib';
+import type {Filename}                          from '@yarnpkg/fslib';
+import {ppath, xfs, npath}                      from '@yarnpkg/fslib';
 import {delimiter}                              from 'node:path';
 import process                                  from 'node:process';
 import {setTimeout}                             from 'node:timers/promises';

@@ -5,7 +5,7 @@ import path                                                              from 'p
 import which                                                             from 'which';
 
 import * as corepackUtils                                                from '../corepackUtils.ts';
-import {Context}                                                         from '../main.ts';
+import type {Context}                                                    from '../main.ts';
 import {isSupportedPackageManager, SupportedPackageManagerSetWithoutNpm} from '../types.ts';
 
 export class EnableCommand extends Command<Context> {

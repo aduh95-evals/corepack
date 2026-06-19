@@ -1,4 +1,5 @@
-import {Filename, ppath, xfs, npath, PortablePath}   from '@yarnpkg/fslib';
+import type {Filename, PortablePath}                 from '@yarnpkg/fslib';
+import {ppath, xfs, npath}                           from '@yarnpkg/fslib';
 import os                                            from 'node:os';
 import process                                       from 'node:process';
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
