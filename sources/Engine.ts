@@ -94,7 +94,10 @@ export async function activatePackageManager(lastKnownGood: Record<string, strin
 }
 
 export class Engine {
-  constructor(public config: Config = defaultConfig as Config) {
+  config: Config;
+
+  constructor(config: Config = defaultConfig as Config) {
+    this.config = config;
   }
 
   getPackageManagerFor(binaryName: string): SupportedPackageManagers | null {
@@ -161,7 +164,7 @@ export class Engine {
   async getDefaultDescriptors() {
     const locators: Array<Descriptor> = [];
 
-    for (const name of SupportedPackageManagerSet as Set<SupportedPackageManagers>)
+    for (const name of SupportedPackageManagerSet)
       locators.push({name, range: await this.getDefaultVersion(name)});
 
     return locators;
