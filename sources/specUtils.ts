@@ -63,14 +63,19 @@ type CorepackPackageJSON = {
 
 interface DevEngineDependency {
   name: string;
-  version: string;
+  version?: string;
   onFail?: `ignore` | `warn` | `error`;
 }
 
 export interface DevEnginesPackageManager {
   name: string;
-  range?: string;
+  /** Semver version or range, as found in the manifest. */
+  version?: string;
   onFail?: DevEngineDependency[`onFail`];
+}
+
+export function devEnginesToDescriptor({name, version}: DevEnginesPackageManager): Descriptor {
+  return {name, range: version ?? `*`};
 }
 
 interface ParsedPackageJSON {
@@ -123,7 +128,7 @@ function parsePackageJSON(packageJSONContent: CorepackPackageJSON): ParsedPackag
       }
     }
 
-    return {packageManagerField: pm, devEnginesPackageManager: {name, range: version ?? undefined, onFail}};
+    return {packageManagerField: pm, devEnginesPackageManager: {name, version, onFail}};
   }
 
   return {packageManagerField: pm};
@@ -135,8 +140,8 @@ export async function setLocalPackageManager(cwd: string, info: PreparedPackageM
   const projectFound = lookup.type !== `NoProject`;
   const devEngines = projectFound ? lookup.devEnginesValue : undefined;
   if (devEngines) {
-    if (info.locator.name !== devEngines.name || (devEngines.range != null && !semverSatisfies(info.locator.reference, devEngines.range))) {
-      warnOrThrow(`The requested version of ${info.locator.name}@${info.locator.reference} does not match the devEngines specification (${devEngines.name}@${devEngines.range ?? `*`})`, devEngines.onFail);
+    if (info.locator.name !== devEngines.name || (devEngines.version != null && !semverSatisfies(info.locator.reference, devEngines.version))) {
+      warnOrThrow(`The requested version of ${info.locator.name}@${info.locator.reference} does not match the devEngines specification (${devEngines.name}@${devEngines.version ?? `*`})`, devEngines.onFail);
     }
   }
 
@@ -146,7 +151,7 @@ export async function setLocalPackageManager(cwd: string, info: PreparedPackageM
 
   const {data, indent} = nodeUtils.readPackageJson(content);
 
-  const previousPackageManager = data.packageManager ?? (devEngines ? `${devEngines.name}@${devEngines.range ?? `*`}` : `unknown`);
+  const previousPackageManager = data.packageManager ?? (devEngines ? `${devEngines.name}@${devEngines.version ?? `*`}` : `unknown`);
   data.packageManager = `${info.locator.name}@${info.locator.reference}`;
 
   const newContent = nodeUtils.normalizeLineEndings(content, `${JSON.stringify(data, null, indent)}\n`);
@@ -249,25 +254,25 @@ export async function loadSpecAndEnv(initialCwd: string, {envOnly} = {envOnly: f
   const {packageManagerField, devEnginesPackageManager} = parsePackageJSON(selection.data);
 
   if (devEnginesPackageManager != null && !packageManagerField) {
-    const {name, range} = devEnginesPackageManager;
+    const {name, version} = devEnginesPackageManager;
 
     // Without an exact version, there is nothing to install yet – the range (if
     // any) is resolved by the caller, as it would for a project without spec.
-    if (!range || !semverValid(range)) {
+    if (!version || !semverValid(version)) {
       debugUtils.log(`${selection.manifestPath} defines ${name} as local package manager using devEngines.packageManager, without an exact version`);
       return {type: `NoSpec`, target: selection.manifestPath, envFilePath: localEnv?.path, devEnginesValue: devEnginesPackageManager};
     }
 
-    debugUtils.log(`${selection.manifestPath} defines ${name}@${range} as local package manager using devEngines.packageManager`);
+    debugUtils.log(`${selection.manifestPath} defines ${name}@${version} as local package manager using devEngines.packageManager`);
 
     return {
       type: `Found`,
       target: selection.manifestPath,
       field: `devEngines.packageManager`,
       envFilePath: localEnv?.path,
-      devEnginesValue: {name, range, onFail: devEnginesPackageManager.onFail},
+      devEnginesValue: devEnginesPackageManager,
       // Lazy-loading it so we do not throw errors on commands that do not need valid spec.
-      getSpec: ({enforceExactVersion = true} = {}) => parseSpec(`${name}@${range}`, path.relative(initialCwd, selection.manifestPath), {enforceExactVersion}),
+      getSpec: ({enforceExactVersion = true} = {}) => parseSpec(`${name}@${version}`, path.relative(initialCwd, selection.manifestPath), {enforceExactVersion}),
     };
   }
 

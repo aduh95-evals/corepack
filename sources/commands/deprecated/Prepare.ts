@@ -40,8 +40,8 @@ export class PrepareCommand extends Command<Context> {
 
         case `NoSpec`: {
           const devEngines = lookup.devEnginesValue;
-          if (devEngines?.range) {
-            specs.push({name: devEngines.name, range: devEngines.range});
+          if (devEngines?.version) {
+            specs.push(specUtils.devEnginesToDescriptor(devEngines));
             break;
           }
           throw new UsageError(`The local project doesn't feature a 'packageManager' field ${devEngines ? `` : `nor a 'devEngines.packageManager' field `}- please specify the package manager to pack, or update the manifest to reference it`);

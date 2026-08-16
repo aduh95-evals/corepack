@@ -282,8 +282,8 @@ export class Engine {
           if (devEngines != null && !nameMatches && !transparent)
             specUtils.warnOrThrow(`This project is configured to use ${devEngines.name} because ${result.target} has a "devEngines.packageManager" field`, devEngines.onFail);
 
-          if (nameMatches && devEngines.range)
-            fallbackDescriptor.range = devEngines.range;
+          if (nameMatches && devEngines.version)
+            fallbackDescriptor.range = devEngines.version;
           else if (typeof locator.reference === `function`)
             fallbackDescriptor.range = await locator.reference();
 

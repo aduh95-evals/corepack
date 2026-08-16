@@ -17,15 +17,15 @@ export abstract class BaseCommand extends Command<Context> {
 
         case `NoSpec`: {
           const devEngines = lookup.devEnginesValue;
-          if (devEngines?.range)
-            return [{name: devEngines.name, range: devEngines.range}];
+          if (devEngines?.version)
+            return [specUtils.devEnginesToDescriptor(devEngines)];
 
           throw new UsageError(`The local project doesn't feature a 'packageManager' field ${devEngines ? `` : `nor a 'devEngines.packageManager' field `}- please specify the package manager to pack, or update the manifest to reference it`);
         }
 
         default: {
           const devEngines = lookup.devEnginesValue;
-          return [devEngines?.range ? {name: devEngines.name, range: devEngines.range} : lookup.getSpec()];
+          return [devEngines?.version ? specUtils.devEnginesToDescriptor(devEngines) : lookup.getSpec()];
         }
       }
     } else {
