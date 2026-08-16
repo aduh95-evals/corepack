@@ -61,26 +61,20 @@ type CorepackPackageJSON = {
   devEngines?: {packageManager?: DevEngineDependency};
 };
 
-interface DevEngineDependency {
+export interface DevEngineDependency {
   name: string;
+  /** Semver version or range, as found in the manifest. */
   version?: string;
   onFail?: `ignore` | `warn` | `error`;
 }
 
-export interface DevEnginesPackageManager {
-  name: string;
-  /** Semver version or range, as found in the manifest. */
-  version?: string;
-  onFail?: DevEngineDependency[`onFail`];
-}
-
-export function devEnginesToDescriptor({name, version}: DevEnginesPackageManager): Descriptor {
+export function devEnginesToDescriptor({name, version}: DevEngineDependency): Descriptor {
   return {name, range: version ?? `*`};
 }
 
 interface ParsedPackageJSON {
   packageManagerField?: string;
-  devEnginesPackageManager?: DevEnginesPackageManager;
+  devEnginesPackageManager?: DevEngineDependency;
 }
 
 export function warnOrThrow(errorMessage: string, onFail?: DevEngineDependency[`onFail`]) {
@@ -138,10 +132,10 @@ export async function setLocalPackageManager(cwd: string, info: PreparedPackageM
   const lookup = await loadSpecAndEnv(cwd);
 
   const projectFound = lookup.type !== `NoProject`;
-  const devEngines = projectFound ? lookup.devEnginesValue : undefined;
-  if (devEngines) {
-    if (info.locator.name !== devEngines.name || (devEngines.version != null && !semverSatisfies(info.locator.reference, devEngines.version))) {
-      warnOrThrow(`The requested version of ${info.locator.name}@${info.locator.reference} does not match the devEngines specification (${devEngines.name}@${devEngines.version ?? `*`})`, devEngines.onFail);
+  const devEnginesValue = projectFound ? lookup.devEnginesValue : undefined;
+  if (devEnginesValue) {
+    if (info.locator.name !== devEnginesValue.name || (devEnginesValue.version != null && !semverSatisfies(info.locator.reference, devEnginesValue.version))) {
+      warnOrThrow(`The requested version of ${info.locator.name}@${info.locator.reference} does not match the devEngines specification (${devEnginesValue.name}@${devEnginesValue.version ?? `*`})`, devEnginesValue.onFail);
     }
   }
 
@@ -151,7 +145,7 @@ export async function setLocalPackageManager(cwd: string, info: PreparedPackageM
 
   const {data, indent} = nodeUtils.readPackageJson(content);
 
-  const previousPackageManager = data.packageManager ?? (devEngines ? `${devEngines.name}@${devEngines.version ?? `*`}` : `unknown`);
+  const previousPackageManager = data.packageManager ?? (devEnginesValue ? `${devEnginesValue.name}@${devEnginesValue.version ?? `*`}` : `unknown`);
   data.packageManager = `${info.locator.name}@${info.locator.reference}`;
 
   const newContent = nodeUtils.normalizeLineEndings(content, `${JSON.stringify(data, null, indent)}\n`);
@@ -168,12 +162,12 @@ interface FoundSpecResult {
   /** Name of the `package.json` field the spec was read from. */
   field: `packageManager` | `devEngines.packageManager`;
   getSpec: (options?: {enforceExactVersion?: boolean}) => Descriptor;
-  devEnginesValue?: DevEnginesPackageManager;
+  devEnginesValue?: DevEngineDependency;
   envFilePath?: string;
 }
 export type LoadSpecResult =
     | {type: `NoProject`, target: string, envFilePath?: string}
-    | {type: `NoSpec`, target: string, envFilePath?: string, devEnginesValue?: DevEnginesPackageManager}
+    | {type: `NoSpec`, target: string, envFilePath?: string, devEnginesValue?: DevEngineDependency}
     | FoundSpecResult;
 
 async function loadEnvFileIfExists(cwd: string): Promise<{env: LocalEnvFile, path: string} | void> {

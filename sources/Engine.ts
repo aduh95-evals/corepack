@@ -276,14 +276,14 @@ export class Engine {
         }
 
         case `NoSpec`: {
-          const devEngines = result.devEnginesValue;
-          const nameMatches = devEngines != null && devEngines.name === fallbackDescriptor.name;
+          const {devEnginesValue} = result;
+          const nameMatches = devEnginesValue != null && devEnginesValue.name === fallbackDescriptor.name;
 
-          if (devEngines != null && !nameMatches && !transparent)
-            specUtils.warnOrThrow(`This project is configured to use ${devEngines.name} because ${result.target} has a "devEngines.packageManager" field`, devEngines.onFail);
+          if (devEnginesValue != null && !nameMatches && !transparent)
+            specUtils.warnOrThrow(`This project is configured to use ${devEnginesValue.name} because ${result.target} has a "devEngines.packageManager" field`, devEnginesValue.onFail);
 
-          if (nameMatches && devEngines.version)
-            fallbackDescriptor.range = devEngines.version;
+          if (nameMatches && devEnginesValue.version)
+            fallbackDescriptor.range = devEnginesValue.version;
           else if (typeof locator.reference === `function`)
             fallbackDescriptor.range = await locator.reference();
 

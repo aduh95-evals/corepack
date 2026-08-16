@@ -16,16 +16,16 @@ export abstract class BaseCommand extends Command<Context> {
           throw new UsageError(`Couldn't find a project in the local directory - please specify the package manager to pack, or run this command from a valid project`);
 
         case `NoSpec`: {
-          const devEngines = lookup.devEnginesValue;
-          if (devEngines?.version)
-            return [specUtils.devEnginesToDescriptor(devEngines)];
+          const {devEnginesValue} = lookup;
+          if (devEnginesValue?.version)
+            return [specUtils.devEnginesToDescriptor(devEnginesValue)];
 
-          throw new UsageError(`The local project doesn't feature a 'packageManager' field ${devEngines ? `` : `nor a 'devEngines.packageManager' field `}- please specify the package manager to pack, or update the manifest to reference it`);
+          throw new UsageError(`The local project doesn't feature a 'packageManager' field ${devEnginesValue ? `` : `nor a 'devEngines.packageManager' field `}- please specify the package manager to pack, or update the manifest to reference it`);
         }
 
         default: {
-          const devEngines = lookup.devEnginesValue;
-          return [devEngines?.version ? specUtils.devEnginesToDescriptor(devEngines) : lookup.getSpec()];
+          const {devEnginesValue} = lookup;
+          return [devEnginesValue?.version ? specUtils.devEnginesToDescriptor(devEnginesValue) : lookup.getSpec()];
         }
       }
     } else {
