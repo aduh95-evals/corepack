@@ -178,8 +178,9 @@ async function download(installTarget: string, url: string, algo: string, binPat
 
   let hash = !binPath ? stream.pipe(createHash(algo)) : null;
   // tar can resolve once it reaches the end-of-archive marker, before the
-  // whole response (e.g. the gzip footer) has been fed to the hash.
-  await Promise.all([done, finished(stream)]);
+  // whole response (e.g. the gzip footer) has been read; drain the rest so
+  // that the hash sees every byte and the response doesn't stay paused.
+  await Promise.all([done.then(() => stream.resume()), finished(stream)]);
 
   if (binPath) {
     const downloadedBin = path.join(tmpFolder, binPath);
