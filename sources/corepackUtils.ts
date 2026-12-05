@@ -8,6 +8,7 @@ import Range                                                        from 'semver
 import SemVer                                                       from 'semver/classes/semver.js';
 import semverLt                                                     from 'semver/functions/lt.js';
 import semverParse                                                  from 'semver/functions/parse.js';
+import {finished}                                                   from 'stream/promises';
 import {PassThrough}                                                from 'stream';
 import {setTimeout as setTimeoutPromise}                            from 'timers/promises';
 
@@ -176,7 +177,9 @@ async function download(installTarget: string, url: string, algo: string, binPat
   }
 
   let hash = !binPath ? stream.pipe(createHash(algo)) : null;
-  await done;
+  // tar can resolve once it reaches the end-of-archive marker, before the
+  // whole response (e.g. the gzip footer) has been fed to the hash.
+  await Promise.all([done, finished(stream)]);
 
   if (binPath) {
     const downloadedBin = path.join(tmpFolder, binPath);
