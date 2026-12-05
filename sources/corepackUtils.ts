@@ -8,6 +8,7 @@ import Range                                                        from 'semver
 import SemVer                                                       from 'semver/classes/semver.js';
 import semverLt                                                     from 'semver/functions/lt.js';
 import semverParse                                                  from 'semver/functions/parse.js';
+import {PassThrough}                                                from 'stream';
 import {setTimeout as setTimeoutPromise}                            from 'timers/promises';
 
 import * as engine                                                  from './Engine.ts';
@@ -154,11 +155,12 @@ async function download(installTarget: string, url: string, algo: string, binPat
   const ext = path.posix.extname(parsedUrl.pathname);
 
   let outputFile: string | null = null;
-  let sendTo: any;
+  let done: Promise<unknown>;
 
   if (ext === `.tgz`) {
-    const {extract: tarX} = await import(`tar/extract`);
-    sendTo = tarX({
+    const {extract: tarX} = await import(`tar`);
+    done = tarX({
+      input: stream.pipe(new PassThrough()),
       strip: 1,
       cwd: tmpFolder,
       filter: binPath ? path => {
@@ -168,12 +170,13 @@ async function download(installTarget: string, url: string, algo: string, binPat
     });
   } else if (ext === `.js`) {
     outputFile = path.join(tmpFolder, path.posix.basename(parsedUrl.pathname));
-    sendTo = fs.createWriteStream(outputFile);
+    done = once(stream.pipe(fs.createWriteStream(outputFile)), `finish`);
+  } else {
+    throw new Error(`Unsupported file extension '${ext}' in ${url}`);
   }
-  stream.pipe(sendTo);
 
   let hash = !binPath ? stream.pipe(createHash(algo)) : null;
-  await once(sendTo, `finish`);
+  await done;
 
   if (binPath) {
     const downloadedBin = path.join(tmpFolder, binPath);
